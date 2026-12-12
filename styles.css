@@ -27,6 +27,18 @@
   --warn-text: #9f1239;
   --ans-bg: #dcfce7;
   --ans-text: #166534;
+  --pyq-bb-bg: #eafaf0;
+  --pyq-bb-border: #7ad8a2;
+  --pyq-bb-accent: #15803d;
+  --pyq-bb-badge-bg: #d1fae5;
+  --pyq-bank-bg: #f3effe;
+  --pyq-bank-border: #c4b5fd;
+  --pyq-bank-accent: #6d28d9;
+  --pyq-bank-badge-bg: #ede9fe;
+  --pyq-govt-bg: #ecf4ff;
+  --pyq-govt-border: #93c5fd;
+  --pyq-govt-accent: #1d4ed8;
+  --pyq-govt-badge-bg: #dbeafe;
   --table-stripe: #f8fafc;
   --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.1);
@@ -60,6 +72,18 @@
   --warn-text: #fda4af;
   --ans-bg: #133120;
   --ans-text: #86efac;
+  --pyq-bb-bg: #0f2519;
+  --pyq-bb-border: #22603d;
+  --pyq-bb-accent: #4ade80;
+  --pyq-bb-badge-bg: #153825;
+  --pyq-bank-bg: #1d1631;
+  --pyq-bank-border: #4c3585;
+  --pyq-bank-accent: #c4b5fd;
+  --pyq-bank-badge-bg: #2a1f4a;
+  --pyq-govt-bg: #111f36;
+  --pyq-govt-border: #25487a;
+  --pyq-govt-accent: #93c5fd;
+  --pyq-govt-badge-bg: #172c4d;
   --table-stripe: #1b2330;
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.55);
@@ -1205,6 +1229,216 @@ details.topic-section[open] > summary .topic-chevron {
   border-radius: 6px;
   font-size: 0.88rem;
   white-space: pre-line;
+}
+
+/* Additional Previous Year Questions (2020-2026) — Visually Separated */
+.additional-pyq-section {
+  margin-top: 1.25rem;
+  padding: 0.95rem 1rem 0.45rem;
+  border-radius: 10px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-top: 3px solid var(--border-strong);
+}
+
+.additional-pyq-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.55rem 0.85rem;
+  margin-bottom: 0.75rem;
+  padding-bottom: 0.55rem;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.additional-pyq-title-wrap {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.additional-pyq-heading {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 800;
+  color: var(--text-primary);
+}
+
+.pyq-count-pill {
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: var(--bg-muted);
+  border: 1px solid var(--border-strong);
+  color: var(--text-secondary);
+}
+
+.pyq-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.pyq-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.1rem 0.45rem;
+  border-radius: 999px;
+  border: 1px solid transparent;
+}
+
+.pyq-legend-item.bb {
+  background: var(--pyq-bb-bg);
+  border-color: var(--pyq-bb-border);
+  color: var(--pyq-bb-accent);
+}
+
+.pyq-legend-item.other-bank {
+  background: var(--pyq-bank-bg);
+  border-color: var(--pyq-bank-border);
+  color: var(--pyq-bank-accent);
+}
+
+.pyq-legend-item.bcs-govt {
+  background: var(--pyq-govt-bg);
+  border-color: var(--pyq-govt-border);
+  color: var(--pyq-govt-accent);
+}
+
+.pyq-card {
+  border-left-width: 4px;
+}
+
+.pyq-card-bb {
+  background: var(--pyq-bb-bg);
+  border-color: var(--pyq-bb-border);
+  border-left-color: var(--pyq-bb-accent);
+}
+
+.pyq-card-other-bank {
+  background: var(--pyq-bank-bg);
+  border-color: var(--pyq-bank-border);
+  border-left-color: var(--pyq-bank-accent);
+}
+
+.pyq-card-bcs-govt {
+  background: var(--pyq-govt-bg);
+  border-color: var(--pyq-govt-border);
+  border-left-color: var(--pyq-govt-accent);
+}
+
+.pyq-meta-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.5rem;
+  margin-bottom: 0.45rem;
+}
+
+.pyq-cat-pill,
+.pyq-exam-badge,
+.pyq-date-pill,
+.pyq-unverified-badge {
+  display: inline-flex;
+  align-items: center;
+  font-size: 0.74rem;
+  border-radius: 5px;
+  padding: 0.08rem 0.48rem;
+  line-height: 1.4;
+}
+
+.pyq-cat-pill {
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.pyq-card-bb .pyq-cat-pill {
+  background: var(--pyq-bb-badge-bg);
+  color: var(--pyq-bb-accent);
+  border: 1px solid var(--pyq-bb-border);
+}
+
+.pyq-card-other-bank .pyq-cat-pill {
+  background: var(--pyq-bank-badge-bg);
+  color: var(--pyq-bank-accent);
+  border: 1px solid var(--pyq-bank-border);
+}
+
+.pyq-card-bcs-govt .pyq-cat-pill {
+  background: var(--pyq-govt-badge-bg);
+  color: var(--pyq-govt-accent);
+  border: 1px solid var(--pyq-govt-border);
+}
+
+.pyq-exam-badge {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  color: var(--text-primary);
+  font-weight: 700;
+}
+
+.pyq-date-pill {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
+.pyq-unverified-badge {
+  background: var(--warn-bg);
+  border: 1px solid var(--warn-border);
+  color: var(--warn-text);
+  font-weight: 700;
+}
+
+.pyq-card .q-option {
+  background: var(--bg-surface);
+}
+
+.pyq-card .q-option.is-correct {
+  background: var(--ans-bg);
+  border-color: var(--rule-border);
+  color: var(--ans-text);
+}
+
+.pyq-card .q-option.is-wrong {
+  background: var(--warn-bg);
+  border-color: var(--warn-border);
+  color: var(--warn-text);
+}
+
+.pyq-count-badge,
+.pyq-inline-pill {
+  background: var(--pyq-bb-badge-bg);
+  border: 1px solid var(--pyq-bb-border);
+  color: var(--pyq-bb-accent);
+  font-weight: 700;
+}
+
+.pyq-inline-pill {
+  font-size: 0.72rem;
+  padding: 0.02rem 0.4rem;
+  border-radius: 999px;
+}
+
+.pyq-search-tag {
+  font-size: 0.72rem;
+  font-weight: 700;
+  padding: 0.04rem 0.36rem;
+  border-radius: 4px;
+  background: var(--pyq-bank-badge-bg);
+  color: var(--pyq-bank-accent);
+  border: 1px solid var(--pyq-bank-border);
+  white-space: nowrap;
+  flex-shrink: 0;
+  align-self: flex-start;
 }
 
 /* Unreadable / Scan Notice */

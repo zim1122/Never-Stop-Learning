@@ -245,6 +245,166 @@
     return new Set(matches);
   }
 
+  const PYQ_CATEGORY_META = {
+    bb: { cls: "pyq-card-bb", label: "Bangladesh Bank", priority: 0 },
+    other_bank: { cls: "pyq-card-other-bank", label: "Other Bank", priority: 1 },
+    bcs_govt: { cls: "pyq-card-bcs-govt", label: "BCS & Govt Job", priority: 2 },
+  };
+
+  function getSortedPyqs(targetId) {
+    const map = DATA.additionalPyqs && DATA.additionalPyqs.byTargetId;
+    if (!map || !map[targetId] || !Array.isArray(map[targetId])) return [];
+    return map[targetId].slice().sort((a, b) => {
+      const yearDiff = (b.year || 0) - (a.year || 0);
+      if (yearDiff !== 0) return yearDiff;
+      const pa = (PYQ_CATEGORY_META[a.category] || { priority: 9 }).priority;
+      const pb = (PYQ_CATEGORY_META[b.category] || { priority: 9 }).priority;
+      if (pa !== pb) return pa - pb;
+      const examDiff = String(a.exam_name || "").localeCompare(String(b.exam_name || ""));
+      if (examDiff !== 0) return examDiff;
+      return String(a.id || "").localeCompare(String(b.id || ""));
+    });
+  }
+
+  function getChapterPyqCount(chapterId) {
+    const counts =
+      DATA.additionalPyqs &&
+      DATA.additionalPyqs.meta &&
+      DATA.additionalPyqs.meta.by_chapter;
+    return (counts && counts[chapterId]) || 0;
+  }
+
+  function getTotalPyqCount() {
+    return (
+      (DATA.additionalPyqs &&
+        DATA.additionalPyqs.meta &&
+        DATA.additionalPyqs.meta.total) ||
+      0
+    );
+  }
+
+  function renderAdditionalPyqsSection(targetId) {
+    const items = getSortedPyqs(targetId);
+    if (items.length === 0) return "";
+
+    const cardsHtml = items
+      .map((item, idx) => {
+        const cat = PYQ_CATEGORY_META[item.category] || PYQ_CATEGORY_META.bcs_govt;
+        const ansKeys = parseAnswerKeys(item.answer);
+        const examYearLabel =
+          (item.exam_name || "Government Recruitment Exam") +
+          (item.year ? " \u2022 " + item.year : "");
+        const dateBadge =
+          item.exam_date && String(item.exam_date) !== String(item.year)
+            ? '<span class="pyq-date-pill">' + escapeHtml(item.exam_date) + "</span>"
+            : "";
+        const unverifiedBadge =
+          item.verified === false
+            ? '<span class="pyq-unverified-badge" title="' +
+              escapeHtml(item.unverified_note || "Source or year requires further verification") +
+              '">Unverified Source/Year</span>'
+            : "";
+
+        const optsHtml =
+          item.options && item.options.length > 0
+            ? '<div class="q-options-row">' +
+              item.options
+                .map((o) => {
+                  const keyLower = String(o.key || "").trim().toLowerCase();
+                  const isAns = ansKeys.has(keyLower);
+                  return (
+                    '<button type="button" class="q-option" data-opt-key="' +
+                    escapeHtml(keyLower) +
+                    '" data-is-correct="' +
+                    (isAns ? "true" : "false") +
+                    '">' +
+                    '<span class="q-opt-key">' +
+                    escapeHtml(o.key) +
+                    ")</span>" +
+                    '<span class="q-opt-text">' +
+                    escapeHtml(o.text) +
+                    "</span>" +
+                    "</button>"
+                  );
+                })
+                .join("") +
+              "</div>"
+            : "";
+
+        return (
+          '<div class="question-card pyq-card ' +
+          cat.cls +
+          '" id="' +
+          escapeHtml(item.id) +
+          '" data-pyq-category="' +
+          escapeHtml(item.category) +
+          '" data-pyq-year="' +
+          escapeHtml(item.year) +
+          '">' +
+          '<div class="pyq-meta-bar">' +
+          '<span class="pyq-cat-pill">' +
+          escapeHtml(cat.label) +
+          "</span>" +
+          '<span class="pyq-exam-badge">' +
+          escapeHtml(examYearLabel) +
+          "</span>" +
+          dateBadge +
+          unverifiedBadge +
+          "</div>" +
+          '<div class="q-top-row"><div class="q-prompts">' +
+          '<div class="q-prompt-line preserve-lines"><span class="q-num">PYQ-' +
+          (idx + 1) +
+          ".</span>" +
+          escapeHtml(item.prompt) +
+          "</div>" +
+          "</div></div>" +
+          optsHtml +
+          '<div class="q-actions-row">' +
+          '<button type="button" class="q-toggle-btn" data-q-action="reveal">Show Answer</button>' +
+          "</div>" +
+          '<div class="q-reveal-panel hidden">' +
+          '<div class="q-ans-line">' +
+          (item.answer
+            ? '<span class="ans-badge">Ans: ' + escapeHtml(item.answer) + "</span>"
+            : "") +
+          '<button type="button" class="q-toggle-btn q-reset-btn" data-q-action="reset">Hide / Reset</button>' +
+          "</div>" +
+          "</div>" +
+          (item.explanation_bn
+            ? '<div class="q-details-block">' +
+              '<div class="book-expl-box"><strong>ব্যাখ্যা:</strong> ' +
+              escapeHtml(item.explanation_bn) +
+              "</div>" +
+              "</div>"
+            : "") +
+          "</div>"
+        );
+      })
+      .join("");
+
+    return (
+      '<section class="additional-pyq-section" id="pyq-section-' +
+      escapeHtml(targetId) +
+      '" aria-label="Additional Previous Year Questions (2020-2026)">' +
+      '<div class="additional-pyq-header">' +
+      '<div class="additional-pyq-title-wrap">' +
+      '<h4 class="additional-pyq-heading">Additional Previous Year Questions (2020–2026)</h4>' +
+      '<span class="pyq-count-pill">' +
+      items.length +
+      (items.length === 1 ? " Question" : " Questions") +
+      "</span>" +
+      "</div>" +
+      '<div class="pyq-legend">' +
+      '<span class="pyq-legend-item bb">Bangladesh Bank</span>' +
+      '<span class="pyq-legend-item other-bank">Other Bank</span>' +
+      '<span class="pyq-legend-item bcs-govt">BCS &amp; Govt Job</span>' +
+      "</div>" +
+      "</div>" +
+      cardsHtml +
+      "</section>"
+    );
+  }
+
   function renderBlock(b) {
     const t = b.type;
     if (t === "definition") {
@@ -542,10 +702,12 @@
       return;
     }
     const totals = m.totals || {};
+    const totalPyqs = getTotalPyqCount();
     const cardsHtml = (m.chapters || [])
       .map((ch) => {
         const numText =
           ch.chapter_num === 0 ? "Front Matter (i–viii)" : "Chapter " + ch.chapter_num;
+        const chPyq = getChapterPyqCount(ch.chapter_id);
         return (
           '<button type="button" class="chapter-card" data-open-ch="' +
           escapeHtml(ch.chapter_id) +
@@ -573,6 +735,9 @@
           " topics</span>" +
           (ch.stats.questions > 0
             ? "<span>&bull; " + escapeHtml(ch.stats.questions) + " Qs</span>"
+            : "") +
+          (chPyq > 0
+            ? '<span class="pyq-inline-pill">+' + escapeHtml(chPyq) + " PYQs (2020–26)</span>"
             : "") +
           "</div>" +
           "</button>"
@@ -611,6 +776,11 @@
       '<div class="stat-box"><div class="stat-value">' +
       escapeHtml(totals.questions_count || 0) +
       '</div><div class="stat-label">Exam Questions &amp; Answers</div></div>' +
+      (totalPyqs > 0
+        ? '<div class="stat-box"><div class="stat-value">+' +
+          escapeHtml(totalPyqs) +
+          '</div><div class="stat-label">Verified PYQs (2020–2026)</div></div>'
+        : "") +
       "</div>" +
       '<div class="scope-banner"><strong>PDF Completeness Note:</strong> ' +
       escapeHtml(m.book.scope_note) +
@@ -865,6 +1035,7 @@
                   : "") +
                 "</div>" +
                 renderBlocksWithPageMarkers(s.blocks, pageNotesMap, pageTracker) +
+                renderAdditionalPyqsSection(s.id) +
                 "</div>"
               );
             })
@@ -892,6 +1063,7 @@
             '<div class="topic-body">' +
             tBlocksHtml +
             subsHtml +
+            renderAdditionalPyqsSection(t.id) +
             "</div>" +
             "</details>"
           );
@@ -900,6 +1072,7 @@
 
       const chHeading =
         ch.chapter_num === 0 ? ch.title : "Chapter " + ch.chapter_num + ": " + ch.title;
+      const chPyqCount = getChapterPyqCount(ch.chapter_id);
 
       readingContainer.innerHTML =
         '<header class="chapter-header-card">' +
@@ -914,6 +1087,11 @@
         " Questions &bull; " +
         escapeHtml(ch.stats.tables) +
         " Tables</span>" +
+        (chPyqCount > 0
+          ? '<span class="page-badge pyq-count-badge">+' +
+            escapeHtml(chPyqCount) +
+            " PYQs (2020–2026)</span>"
+          : "") +
         "</div>" +
         '<h1 class="chapter-main-title">' +
         escapeHtml(chHeading) +
@@ -1037,12 +1215,57 @@
       }
     }
 
+    const pyqMap = (DATA.additionalPyqs && DATA.additionalPyqs.byTargetId) || {};
+    const chTitleById = {};
+    ((DATA.manifest && DATA.manifest.chapters) || []).forEach((c) => {
+      chTitleById[c.chapter_id] =
+        c.chapter_num === 0 ? c.title : c.chapter_num + ". " + c.title;
+    });
+
+    Object.keys(pyqMap).forEach((tid) => {
+      const arr = pyqMap[tid] || [];
+      arr.forEach((item) => {
+        const optsText = (item.options || []).map((o) => o.text).join(" ");
+        const fullText =
+          (item.exam_name || "") +
+          " " +
+          (item.year || "") +
+          " " +
+          (item.prompt || "") +
+          " " +
+          optsText +
+          " " +
+          (item.explanation_bn || "");
+        const fullLower = fullText.toLowerCase();
+        const pos = fullLower.indexOf(qLower);
+        if (pos !== -1) {
+          let score = 18;
+          if ((item.prompt || "").toLowerCase().includes(qLower)) score += 20;
+          if ((item.exam_name || "").toLowerCase().includes(qLower)) score += 15;
+          results.push({
+            entry: {
+              chapter_id: item.chapter_id,
+              anchor_id: item.id,
+              chapter_title: chTitleById[item.chapter_id] || item.chapter_id,
+              topic_title: item.exam_name + " (" + item.year + ")",
+              subtopic_title: null,
+              pdf_page: null,
+              is_pyq: true,
+              text: fullText,
+            },
+            pos,
+            score,
+          });
+        }
+      });
+    });
+
     results.sort((a, b) => b.score - a.score);
     const top = results.slice(0, 35);
 
     if (top.length === 0) {
       searchDropdown.innerHTML =
-        '<div class="search-empty">No matches found across the 305 PDF pages for "' +
+        '<div class="search-empty">No matches found across the 305 PDF pages or 2020–2026 PYQs for "' +
         escapeHtml(q) +
         '".</div>';
       searchDropdown.classList.remove("hidden");
@@ -1061,10 +1284,13 @@
           "<mark>$1</mark>"
         );
         const trail =
-          entry.chapter_title +
+          escapeHtml(entry.chapter_title) +
           " &rsaquo; " +
           escapeHtml(entry.topic_title || "") +
           (entry.subtopic_title ? " &rsaquo; " + escapeHtml(entry.subtopic_title) : "");
+        const rightMeta = entry.is_pyq
+          ? '<span class="pyq-search-tag">2020–2026 PYQ</span>'
+          : "<span>PDF p. " + escapeHtml(entry.pdf_page || "") + "</span>";
 
         return (
           '<button type="button" class="search-result-item" data-ch="' +
@@ -1076,9 +1302,7 @@
           "<span>" +
           trail +
           "</span>" +
-          "<span>PDF p. " +
-          escapeHtml(entry.pdf_page || "") +
-          "</span>" +
+          rightMeta +
           "</div>" +
           '<div class="search-result-snippet">' +
           (start > 0 ? "&hellip;" : "") +
