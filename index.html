@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="bn" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MASTER — Complete Digital Book (PDF Edition, Pages 1–305)</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Header -->
+  <header class="site-header">
+    <div class="header-left">
+      <button id="sidebarToggleBtn" class="icon-btn mobile-only" type="button" aria-label="Toggle Table of Contents">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <line x1="3" y1="6" x2="21" y2="6"></line>
+          <line x1="3" y1="12" x2="21" y2="12"></line>
+          <line x1="3" y1="18" x2="21" y2="18"></line>
+        </svg>
+      </button>
+      <a href="#home" id="brandHomeLink" class="brand-link">
+        <span class="brand-badge">MASTER</span>
+        <span class="brand-subtitle">English Digital Book • PDF pp. 1–305</span>
+      </a>
+    </div>
+
+    <div class="header-search-wrap">
+      <div class="search-input-box">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
+        <input
+          id="globalSearchInput"
+          type="search"
+          placeholder="Search any topic, grammar rule, word, table, or question (Press / )..."
+          autocomplete="off"
+          aria-label="Search entire book"
+        />
+        <button id="clearSearchBtn" class="clear-search-btn hidden" type="button" aria-label="Clear search">&times;</button>
+      </div>
+      <div id="searchResultsDropdown" class="search-dropdown hidden" role="listbox"></div>
+    </div>
+
+    <div class="header-actions">
+      <button id="toggleSuppBtn" class="pill-btn active" type="button" title="Show or hide supplementary Bengali & English explanations">
+        Extra Notes: <strong id="suppStateLabel">ON</strong>
+      </button>
+      <button id="themeToggleBtn" class="icon-btn" type="button" aria-label="Toggle Light/Dark reading mode" title="Switch Light / Dark mode">
+        <span id="themeIconSun" class="hidden" aria-hidden="true">&#9728;</span>
+        <span id="themeIconMoon" aria-hidden="true">&#9790;</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
+
+  <!-- Main 2-Column Layout -->
+  <div class="app-layout">
+    <!-- Left Sidebar: Searchable Chapters & Expandable Topics -->
+    <aside id="sidebar" class="sidebar" aria-label="Book Chapters and Topics">
+      <div class="sidebar-filter-box">
+        <input
+          id="tocFilterInput"
+          type="search"
+          placeholder="Filter chapters & topics..."
+          autocomplete="off"
+          aria-label="Filter table of contents"
+        />
+      </div>
+
+      <nav class="sidebar-quick-links">
+        <button type="button" class="nav-home-btn" data-nav="home">Book Overview &amp; All Chapters</button>
+        <button type="button" class="nav-home-btn" data-nav="full-index">Full 59-Chapter Book Index</button>
+        <button type="button" class="nav-home-btn" data-nav="coverage">PDF Coverage &amp; Scan Report</button>
+      </nav>
+
+      <div id="sidebarTree" class="sidebar-tree"></div>
+    </aside>
+
+    <!-- Main Reading Area -->
+    <main id="mainContent" class="main-content" tabindex="-1">
+      <div id="readingContainer" class="reading-container">
+        <div class="loading-state">Loading book data...</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Back to top button -->
+  <button id="backToTopBtn" class="back-to-top hidden" type="button" aria-label="Scroll to top" title="Back to top">
+    &uarr;
+  </button>
+
+  <!-- Core Manifest, Search Index & Coverage Data -->
+  <script src="data/manifest.js"></script>
+  <script src="data/search-index.js"></script>
+  <script src="data/coverage.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
